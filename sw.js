@@ -1,9 +1,10 @@
-const CACHE_NAME = 'quiz-speis-v5';
+const CACHE_NAME = 'quiz-speis-v6';
 const APP_SHELL = [
   './',
   './index.html',
   './sync.js',
   './plazas.js',
+  './zonas-bomberos.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -46,3 +47,4 @@ self.addEventListener('fetch', event => {
     }
   })());
 });
+

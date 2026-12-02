@@ -293,6 +293,10 @@ header{display:flex;align-items:flex-start;justify-content:space-between;margin-
 .inline-map-panel{display:none;margin:0 0 16px 17px;padding:12px;border:.5px solid rgba(230,126,34,.3);border-radius:9px;background:rgba(0,0,0,.2)}
 .inline-map-panel.open{display:block}
 #monument-map{height:360px;border-radius:8px;background:#222;margin-top:10px;z-index:1}
+.map-zones-legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px;font-size:12px;color:var(--text-secondary)}
+.map-zones-legend span{display:inline-flex;align-items:center;gap:6px}
+.map-zones-legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.map-zones-legend .map-park-symbol{border:2px solid #fff;border-radius:50%;background:#111}
 .map-status{font-size:13px;color:var(--text-secondary);line-height:1.5;margin-bottom:8px}
 .map-link{color:var(--fire-orange)}
 .map-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px}
@@ -444,6 +448,7 @@ header{display:flex;align-items:flex-start;justify-content:space-between;margin-
         <div class="map-fix-hint">Acepta enlaces que incluyan las coordenadas, o valores como 39.4699, -0.3763. Los enlaces cortos de Maps no contienen el punto y no se pueden leer directamente.</div>
       </div>
       <div id="monument-map"></div>
+      <div class="map-zones-legend" id="map-zones-legend" aria-label="Zonas de actuación y parques de bomberos"></div>
       <div class="modal-actions">
         <button class="btn primary" onclick="saveMapPin()">Guardar pin</button>
         <button class="btn" onclick="closeInlineMap()">Cerrar</button>
@@ -576,6 +581,7 @@ header{display:flex;align-items:flex-start;justify-content:space-between;margin-
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="./zonas-bomberos.js"></script>
 <script>
 const MAP_URL = 'https://drive.google.com/open?id=1R88MlU7ELAWVJZfPpJn3WsWmIt0&usp=sharing';
 
@@ -673,6 +679,11 @@ const ZONAS_SALER = [
     {n:'EL SALER',cat:'POBLE',zonas:[1]},
     {n:'Playa de la creu',cat:'BEACH',zonas:[1]},
     {n:'Playa del Saler',cat:'BEACH',zonas:[1]},
+    {n:'lugar de culto la palomita',cat:'fuera del pamif',zonas:[1]},
+    {n:'bunker el saler el copon de la miaja',cat:'fuera del pamif',zonas:[1]},
+    {n:'levante racing rc saler',cat:'fuera del pamif',zonas:[1]},
+    {n:'mikkonos beach club',cat:'fuera del pamif',zonas:[1]},
+    {n:'rotonda de los exageraos',cat:'fuera del pamif',zonas:[1]},
     {n:'Gavines I y III',cat:'EDIF.',zonas:[2]},
     {n:'Nucelos 5 y 6',cat:'EDIF.',zonas:[2]},
     {n:'Torres Blancas',cat:'EDIF.',zonas:[2]},
@@ -700,6 +711,10 @@ const ZONAS_SALER = [
     {n:'Tallafoc de la Garrofera',cat:'TF',zonas:[2]},
     {n:'Playa de la Garrofera',cat:'BEACH',zonas:[2]},
     {n:'Playa dels ferros',cat:'BEACH',zonas:[2]},
+    {n:'blue soul diving valencia',cat:'fuera del pamif',zonas:[2]},
+    {n:'embarcadero pomero',cat:'fuera del pamif',zonas:[2]},
+    {n:'piscina wramsi',cat:'fuera del pamif',zonas:[2]},
+    {n:'bar casa cones',cat:'fuera del pamif',zonas:[2]},
     {n:'Edif. "Caballerizas"',cat:'EDIF.',zonas:[3]},
     {n:"Casal d'Esplai",cat:'SERV.',zonas:[3]},
     {n:'Centro Info "Racó de l\'Olla"',cat:'SERV.',zonas:[3]},
@@ -2271,7 +2286,8 @@ async function initLeafletMap(){
   }
   const requestId=++mapRequestId, itemId=itemKey(current);
   leafletMap=L.map('monument-map').setView([39.4699,-0.3763],13);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(leafletMap);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(leafletMap);
+  addFireServiceLayers(leafletMap);
   leafletMap.on('click',event=>setLeafletMarker(event.latlng.lat,event.latlng.lng));
   if(pendingPin){ setLeafletMarker(pendingPin.lat,pendingPin.lng); leafletMap.setView([pendingPin.lat,pendingPin.lng],17); return; }
   if(!current.dir) return;
@@ -2563,3 +2579,4 @@ window.closeSyncModal=()=>document.getElementById('sync-modal').classList.remove
 
 </body>
 </html>
+
