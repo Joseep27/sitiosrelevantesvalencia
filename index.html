@@ -1221,7 +1221,18 @@ DATA.cines = [
   {id:'cines-023',n:'Ocine Premium Aqua',dir:'Menorca',p1:'central',p2:'norte'},
   {id:'cines-024',n:"Cinestudio d'Or",dir:'Almirante Cadarso',p1:'central',p2:'norte'},
   {id:'cines-025',n:'Cines Babel',dir:'Vicente Sancho Tello',p1:'norte',p2:'central'},
-  {id:'cines-026',n:'Cines Yelmo',dir:'Avenida Tirso de Molina',p1:'campanar',p2:'norte'}
+  {id:'cines-026',n:'Cines Yelmo',dir:'Avenida Tirso de Molina',p1:'campanar',p2:'oeste'},
+  {id:'cines-027',n:'Sala Ultramar - Antiguo Teatro Manantiales',dir:'C/ Alzira, 9',dir_alt:['calle alzira','alzira'],p1:'oeste',p2:'central'},
+  {id:'cines-028',n:'Museo of Illusions',dir:'Guillem de Castro',p1:'oeste',p2:'central'},
+  {id:'cines-029',n:'Sala Parpalló',dir:'C/ Quevedo',p1:'oeste',p2:'central'},
+  {id:'cines-030',n:'La Plazeta',dir:'San Bruno',p1:'norte',p2:'central'},
+  {id:'cines-031',n:'Círculo de Benimaclet',dir:'Carrer Prudenci Alcón i Mateu',p1:'norte',p2:'central'},
+  {id:'cines-032',n:'Sala Matilde Salvador',dir:'C/ de la Universitat',p1:'norte',p2:'central'},
+  {id:'cines-033',n:'Marionetas La Estrella',dir:'Los Ángeles',p1:'norte',p2:'central'},
+  {id:'cines-034',n:'Filmoteca IVAC',dir:'Plaza del Ayuntamiento',p1:'central',p2:'norte'},
+  {id:'cines-035',n:'Sala Ruzafa',dir:'Dénia',p1:'central',p2:'oeste'},
+  {id:'cines-036',n:"Sala l'Horta",dir:'Carrer de Sant Martí de Porres',p1:'central',p2:'oeste'},
+  {id:'cines-037',n:'La Rambleta',dir:'Plaza Lorena Palau',p1:'central',p2:'oeste'}
 ];
 
 const CATEGORIES = ['hospitales','museos','mercados','pte','pamri','zonas_saler','paradas','centros_comerciales','parques','jardines','centros_salud','egas','cines'];
@@ -1742,6 +1753,20 @@ function assignStableIds(){
   EDITABLE_CATEGORIES.forEach(cat=>DATA[cat].forEach((item,index)=>{ if(!item.id) item.id=cat+'-'+String(index+1).padStart(3,'0'); }));
 }
 const EGAS_BASE = DATA.egas.map(item=>({...item}));
+const CINES_BASE = DATA.cines.map(item=>({...item}));
+function migrateCinesData(items){
+  const result=items.map(item=>({...item,
+    p1:item.p1==='sur'?'central':item.p1,
+    p2:item.p2==='sur'?'central':item.p2
+  }));
+  CINES_BASE.forEach(base=>{
+    const saved=result.find(item=>item.id===base.id || normalize(item.n)===normalize(base.n));
+    if(!saved) result.push({...base});
+    // Correct the previous bundled answer without replacing personal edits.
+    else if(base.id==='cines-026' && saved.p1==='campanar' && saved.p2==='norte') saved.p2='oeste';
+  });
+  return result;
+}
 const EGAS_NAME_ALIASES = {"Edificio Arcade":"Edificio Arcade","Torre Panoramica":"Torre Panoramica","Edificio El Bachiller 31":"El Bachiller","El Bachiller, 15":"El Bachiller","Serpis 59":"Serpis 59","Cronista Almela 6":"Cronista Almela 6","Cronista Almela 2":"Cronista Almela 2","Edificio Torre":"Edificio Torre","Poeta Durán Y Tortajada 7":"Poeta Durán Y Tortajada 7","Doctor Bartual Moret 3":"Doctor Bartual Moret","Doctor Bartual Moret 5":"Doctor Bartual Moret","Doctor Bartual Moret 7":"Doctor Bartual Moret","Doctor Bartual Moret 9":"Doctor Bartual Moret","Gascó Oliag 4":"Gascó Oliag 4","Ramon Gordillo 1":"Ramon Gordillo","Ramon Gordillo 3":"Ramon Gordillo","Ramon Gordillo 5":"Ramon Gordillo","Ramon Gordillo 7":"Ramon Gordillo","Menendez Y Pelayo 29":"Menendez Y Pelayo 29","Maestro Esteban Catala 2":"Maestro Esteban Catala","Maestro Esteban Catala 4":"Maestro Esteban Catala","Primado Reig 94":"Primado Reig","Primado Reig 96":"Primado Reig","Primado Reig 102":"Primado Reig","Primado Reig 86":"Primado Reig","Doctor Gomez Ferrer 19":"Doctor Gomez Ferrer 19","Av Blasco Ibañez,29":"Av Blasco Ibañez","Av Blasco Ibañez 31":"Av Blasco Ibañez","Av Blasco Ibañez,25":"Av Blasco Ibañez","Av Blasco Ibañez 27":"Av Blasco Ibañez","Alemania 10":"Alemania","Alemania 16":"Alemania","Cronista Carreres 13":"Cronista Carreres","Cronista Carreres 11":"Cronista Carreres","Cronista Carreres 10":"Cronista Carreres","Cronista Carreres 6":"Cronista Carreres","Edificio Ripalda":"Edificio Ripalda","Botanico Cavanilles 18":"Botanico Cavanilles 18","Cronista Almela Y Vives 1":"Cronista Almela Y Vives","Cronista Almela Y Vives 3":"Cronista Almela Y Vives","Cronista Almela Y Vives 5":"Cronista Almela Y Vives","Cronista Almela Y Vives 7":"Cronista Almela Y Vives","Balcón De Levante":"Balcón De Levante","Paseo Alameda 1":"Paseo Alameda 1","Torre De Francia":"Torre De Francia","Aqua Multiespacio 1":"Aqua Multiespacio 1","Edificio Oceanis":"Edificio Oceanis","Torres Alameda I":"Torres Alameda I","Torres Alameda I I":"Torres Alameda I I","Torres Oceanográficas":"Torres Oceanográficas","Gral Urrutia 65":"Gral Urrutia 65","Torres Levante":"Torres Levante","Edificio Politaria B":"Edificio Politaria","Edificio Politaria A":"Edificio Politaria","Torre Ciudad De Las Ciencias D":"Torre Ciudad De Las Ciencias","Torre Ciudad De Las Ciencias C":"Torre Ciudad De Las Ciencias","Torre Ciudad De Las Ciencias B":"Torre Ciudad De Las Ciencias","Torre Ciudad De Las Ciencias A":"Torre Ciudad De Las Ciencias","Edificio Gulliver":"Edificio Gulliver","Torre De Valencia":"Torre De Valencia","Torres Puerta Las Artes-B":"Torres Puerta Las Artes-B","Torres Puerta Las Artes-A":"Torres Puerta Las Artes-A","Gv Marques Del Turia, 79":"Gv Marques Del Turia, 79","Av Hermanos Maristas 12":"Av Hermanos Maristas 12","Av Hermanos Maristas 14":"Av Hermanos Maristas 14","Av Alc Gisbert Rico, 33":"Av Alc Gisbert Rico","Av Alc Gisbert Rico, 35":"Av Alc Gisbert Rico","Torres De La Alameda":"Torres De La Alameda","Melia Valencia (Hilton)":"Melia Valencia (Hilton)","Torres Llaves De Oro 2":"Torres Llaves De Oro 2","Torres Llaves De Oro 1":"Torres Llaves De Oro 1","Ademuz 1":"Ademuz 1","Ademuz 2":"Ademuz 2","Hotel Feria":"Hotel Feria","Luz Del Turia":"Luz Del Turia","Géminis Center":"Géminis Center","Av. Corts Valencianes 46":"Av. Corts Valencianes 46","Sorolla Palace":"Sorolla Palace","Siglo Xxi":"Siglo Xxi","Ciudad Norte V":"Ciudad Norte","Ciudad Norte IV":"Ciudad Norte","Ciudad Norte III":"Ciudad Norte","Ciudad Norte II":"Ciudad Norte","Ciudad Norte I":"Ciudad Norte","Bulevar De Las Cortes":"Bulevar De Las Cortes","Edificio Garcerán":"Edificio Garcerán","C Piera, 3":"C Piera","C Piera, 23.":"C Piera","C Piera, 25.":"C Piera","Complejo 9 De Octubre":"Complejo 9 De Octubre","Poeta Marquina 17-18":"Poeta Marquina 17-18","Edificio G.V Ramon Y Cajal 25":"Edificio G.V Ramon Y Cajal 25","Sociópolis Parcela R17":"Sociópolis Parcela R17","Edificio Marola II":"Edificio Marola II","Edificio Bulevar":"Edificio Bulevar","Av Hermanos Maristas 2":"Av Hermanos Maristas 2","Av Hermanos Maristas 4":"Av Hermanos Maristas 4","Av Hermanos Maristas 8":"Av Hermanos Maristas 8","Av Hermanos Maristas 10":"Av Hermanos Maristas 10"};
 function migrateEgasData(items, base, aliases){
   const byName=new Map(base.map(item=>[item.n,item]));
@@ -1765,9 +1790,11 @@ function loadEditableData(){
     });
   }catch(e){}
   DATA.egas = migrateEgasData(DATA.egas, EGAS_BASE, EGAS_NAME_ALIASES);
+  DATA.cines = migrateCinesData(DATA.cines);
   try{
     const saved=JSON.parse(localStorage.getItem(EDITABLE_DATA_STORAGE_KEY)) || {};
     saved.egas=DATA.egas;
+    saved.cines=DATA.cines;
     localStorage.setItem(EDITABLE_DATA_STORAGE_KEY,JSON.stringify(saved));
   }catch(e){}
   DATA.mercados = DATA.mercados.filter(item => item.id !== 'mercados-006');

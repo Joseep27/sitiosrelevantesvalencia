@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quiz-speis-v7';
+const CACHE_NAME = 'quiz-speis-v8';
 const APP_SHELL = [
   './',
   './index.html', './image-notes.js', './image-notes.css',
