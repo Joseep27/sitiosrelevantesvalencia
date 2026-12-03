@@ -50,6 +50,7 @@ function captureLocalSnapshot(){
     profiles[profile] = {
       history: readJson(`speis_${profile}_history_v2`),
       notes: readJson(`speis_${profile}_notes`),
+      images: readJson(`speis_${profile}_images_v1`),
       dirToggle: readJson(`speis_${profile}_dirtoggle`),
       reviewPlan: readJson(`speis_${profile}_review_plan_v1`),
       answerMode: localStorage.getItem(`speis_${profile}_monument_answer_mode`)
@@ -88,7 +89,8 @@ function hasMeaningfulData(snapshot){
     const notes = p.notes && Object.values(p.notes).some(note => String(note || '').trim());
     const preferences = p.answerMode === 'select' || (p.dirToggle && Object.values(p.dirToggle).some(Boolean));
     const reviewPlan = p.reviewPlan && Object.values(p.reviewPlan).some(groups => groups && Object.keys(groups).length);
-    return history || notes || preferences || reviewPlan;
+    const images = p.images && Object.keys(p.images).length > 0;
+    return history || notes || images || preferences || reviewPlan;
   });
   const shared = data.shared;
   return !!(profileHasData ||
@@ -168,6 +170,14 @@ function mergeReviewPlans(remote, local){
   return merged;
 }
 
+function mergeImages(remote, local){
+  const merged = { ...(remote || {}) };
+  Object.entries(local || {}).forEach(([id, record]) => {
+    if(!merged[id] || Number(record.updatedAt || 0) >= Number(merged[id].updatedAt || 0)) merged[id] = record;
+  });
+  return merged;
+}
+
 function mergeSnapshots(remoteValue, localValue){
   const remote = normalizeSnapshot(remoteValue);
   const local = normalizeSnapshot(localValue);
@@ -178,6 +188,7 @@ function mergeSnapshots(remoteValue, localValue){
     merged.profiles[profile] = {
       history: mergeHistory(remoteProfile.history, localProfile.history),
       notes: { ...(remoteProfile.notes || {}), ...(localProfile.notes || {}) },
+      images: mergeImages(remoteProfile.images, localProfile.images),
       dirToggle: { ...(remoteProfile.dirToggle || {}), ...(localProfile.dirToggle || {}) },
       reviewPlan: mergeReviewPlans(remoteProfile.reviewPlan, localProfile.reviewPlan),
       answerMode: localProfile.answerMode || remoteProfile.answerMode || 'write'
@@ -208,6 +219,7 @@ function applySnapshot(value){
     const data = snapshot.profiles[profile] || {};
     changed = writeJsonIfPresent(`speis_${profile}_history_v2`, data.history) || changed;
     changed = writeJsonIfPresent(`speis_${profile}_notes`, data.notes) || changed;
+    changed = writeJsonIfPresent(`speis_${profile}_images_v1`, data.images) || changed;
     changed = writeJsonIfPresent(`speis_${profile}_dirtoggle`, data.dirToggle) || changed;
     changed = writeJsonIfPresent(`speis_${profile}_review_plan_v1`, data.reviewPlan) || changed;
     if(data.answerMode && localStorage.getItem(`speis_${profile}_monument_answer_mode`) !== data.answerMode){
@@ -360,6 +372,7 @@ async function pushCloudState(){
   }
 }
 
+window.addEventListener('image-notes-change', () => scheduleCloudPush());
 function scheduleCloudPush(){
   localStorage.setItem(SYNC_DIRTY_KEY, '1');
   window.clearTimeout(pushTimer);

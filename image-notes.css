@@ -1,0 +1,22 @@
+.mnemonic-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; row-gap: 8px; align-items: start; margin-bottom: 20px; }
+.mnemonic-row > .nota-section, .mnemonic-row > .notes-area, .mnemonic-row > .image-note-area { display: contents; }
+.mnemonic-row .nota-toggle, .mnemonic-row .notes-label, .image-note-toggle { box-sizing: border-box; min-height: 40px; border: 1px solid var(--border, rgba(255,255,255,.08)); border-radius: 8px; background: rgba(255,255,255,.025); }
+.mnemonic-row .nota-toggle, .mnemonic-row .notes-label { grid-area: 1 / 1; width: 100%; padding: 10px 12px; font-family: inherit; text-align: left; }
+.mnemonic-row .nota-body, .mnemonic-row .notes-content, .image-note-body { grid-column: 1 / -1; min-width: 0; padding: 0 10px 10px; border: 1px solid var(--border, rgba(255,255,255,.08)); border-radius: 8px; }
+.mnemonic-row .nota-body, .mnemonic-row .notes-content { grid-row: 2; margin-top: 0; padding-top: 10px; }
+.image-note-toggle { grid-area: 1 / 2; }
+.image-note-body { grid-row: 3; }
+.image-note-toggle { display: flex; align-items: center; gap: 7px; width: 100%; padding: 10px 12px; color: var(--muted, var(--text-muted)); text-align: left; font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+.image-note-toggle.has-image { color: var(--campanar, #ffe083); background: rgba(243,156,18,.1); }
+.image-note-arrow { font-size: 10px; transition: transform .2s; }
+.image-note-toggle[aria-expanded="true"] .image-note-arrow { transform: rotate(90deg); }
+.image-note-body { padding: 0 10px 10px; }
+.image-note-body[hidden], .image-note-area [hidden] { display: none !important; }
+.image-note-preview { display: block; width: auto; height: auto; max-width: min(100%, 420px); max-height: 300px; margin: 10px auto; object-fit: contain; border-radius: 6px; }
+.image-note-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.image-note-actions button { padding: 8px 10px; border: 1px solid var(--border, rgba(255,255,255,.2)); border-radius: 6px; background: var(--surface2, rgba(255,255,255,.06)); color: var(--text, var(--text-primary)); font: inherit; font-size: 12px; cursor: pointer; }
+.image-note-actions button:disabled { opacity: .5; cursor: wait; }
+.image-note-hint, .image-note-status { color: var(--muted, var(--text-muted)); font-size: 12px; line-height: 1.4; margin: 8px 0 0; }
+.image-note-status.error { color: #ff9a9a; }
+.image-note-toggle:focus-visible, .image-note-body:focus-visible, .image-note-actions button:focus-visible { outline: 2px solid var(--campanar, #ffe083); outline-offset: -2px; }
+@media (max-width: 420px) { .mnemonic-row { gap: 8px; } .mnemonic-row .nota-flag { font-size: 0; margin-left: 0; } .image-note-toggle, .mnemonic-row .nota-toggle { font-size: 11px; letter-spacing: .06em; padding: 10px 8px; } }

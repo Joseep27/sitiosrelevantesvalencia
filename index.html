@@ -320,6 +320,8 @@ header{display:flex;align-items:flex-start;justify-content:space-between;margin-
 }
 
 </style>
+<link rel="stylesheet" href="./image-notes.css">
+<script src="./image-notes.js"></script>
 </head>
 <body>
 
@@ -1853,6 +1855,7 @@ function updateNotesUI(){
   document.getElementById('notes-saved').className='notes-saved';
   document.getElementById('notes-toggle').classList.toggle('has-note',!!value.trim());
   collapseNotes();
+  ImageNotes.refresh();
 }
 function toggleNotes(){
   const content=document.getElementById('notes-content'), toggle=document.getElementById('notes-toggle');
@@ -2365,7 +2368,15 @@ function refreshCloudState(){
     }
   }catch(e){}
   updateStats(); renderHistory(); updateProgressBars();
+  window.dispatchEvent(new Event('image-notes-refresh'));
 }
+
+ImageNotes.mount({
+  noteSelector: '.notes-area',
+  storage: localStorage,
+  getContext: () => currentProfile && current ? { key: storageKey('images_v1'), id: stableNoteKey() } : null
+});
+
 </script>
 
 <script>
